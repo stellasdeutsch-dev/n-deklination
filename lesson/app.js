@@ -97,7 +97,8 @@
         const th = ang - i * step;
         const x = cx + Math.cos(th) * rx, y = cy + Math.sin(th) * ry;
         const depth = Math.sin(th); // 1 = front (bottom), -1 = back
-        const sc = 0.72 + (depth + 1) * 0.2;
+        const sc = 1 + depth * 0.15; // labels stay 13px+ on screen: small captions only on the front half
+        s.classList.toggle('back', depth < 0);
         s.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
         s.style.zIndex = depth > 0 ? 6 : 1;
         s.style.opacity = 0.55 + (depth + 1) * 0.225;
@@ -133,11 +134,11 @@
 
   /* ---------- stepper ---------- */
   const steps = [
-    { c: 'Nominativ', w: ['der', ''], s: ['der', ''], de: 'Der Student <span class="muted-de">(Der Schüler)</span> wohnt nebenan.', ru: 'Студент (ученик) живёт по соседству.', n: 'Nominativ. Оба стоят. Оба в форме. Пока всё спокойно.' },
-    { c: 'Genitiv', w: ['des', 'en'], s: ['des', 's'], de: 'Das ist das Zimmer des Student<em>en</em> (des Schülers).', ru: 'Это комната студента (ученика).', n: 'Genitiv. Сильный берёт ‑s. Слабый берёт ‑en. Думаешь, ну ладно, у обоих что-то добавилось.' },
-    { c: 'Dativ', w: ['dem', 'en'], s: ['dem', ''], de: 'Ich helfe dem Student<em>en</em> (dem Schüler).', ru: 'Я помогаю студенту (ученику).', n: 'Dativ. Сильный говорит, мне ничего не надо. Слабый говорит, мне ‑en.' },
-    { c: 'Akkusativ', w: ['den', 'en'], s: ['den', ''], de: 'Ich kenne den Student<em>en</em> (den Schüler).', ru: 'Я знаю этого студента (ученика).', n: 'Akkusativ. Сильный опять ничего. Слабый опять ‑en. Слабый последователен. Это единственное, в чём он сильный.' },
-    { c: 'Plural', w: ['die', 'en'], s: ['die', ''], de: 'Die Student<em>en</em> (Die Schüler) feiern.', ru: 'Студенты (ученики) празднуют.', n: 'Множественное. У слабого снова ‑en, и так во всех четырёх падежах. Сильный живёт своей жизнью: die Schüler.' }
+    { c: 'Nominativ', w: ['der', ''], s: ['der', ''], de: 'Der Student <span class="muted-de">(Der Schüler)</span> wohnt nebenan.', ru: 'Студент (ученик) живёт по соседству.', n: 'Nominativ. Оба стоят. Оба в форме. Пока всё спокойно.' },
+    { c: 'Genitiv', w: ['des', 'en'], s: ['des', 's'], de: 'Das ist das Zimmer des Student<em>en</em> (des Schülers).', ru: 'Это комната студента (ученика).', n: 'Genitiv. Сильный берёт ‑s. Слабый берёт ‑en. Думаешь, ну ладно, у обоих что-то добавилось.' },
+    { c: 'Dativ', w: ['dem', 'en'], s: ['dem', ''], de: 'Ich helfe dem Student<em>en</em> (dem Schüler).', ru: 'Я помогаю студенту (ученику).', n: 'Dativ. Сильный говорит, мне ничего не надо. Слабый говорит, мне ‑en.' },
+    { c: 'Akkusativ', w: ['den', 'en'], s: ['den', ''], de: 'Ich kenne den Student<em>en</em> (den Schüler).', ru: 'Я знаю этого студента (ученика).', n: 'Akkusativ. Сильный опять ничего. Слабый опять ‑en. Слабый последователен. Это единственное, в чём он сильный.' },
+    { c: 'Plural', w: ['die', 'en'], s: ['die', ''], de: 'Die Student<em>en</em> (Die Schüler) feiern.', ru: 'Студенты (ученики) празднуют.', n: 'Множественное. У слабого снова ‑en, и так во всех четырёх падежах. Сильный живёт своей жизнью: die Schüler.' }
   ];
   const stepper = $('#stepper');
   if (stepper) {
@@ -198,7 +199,7 @@
   const caseInfo = {
     nom: { art: 'der', de: w => `Das ist der ${w}.`, ru: 'Это {x}.' },
     gen: { art: 'des', de: w => `Das Handy des ${w}.`, ru: 'Телефон {g}.' },
-    dat: { art: 'dem', de: w => `Ich spreche mit dem ${w}.`, ru: 'Я говорю с {d}.' },
+    dat: { art: 'dem', de: w => `Ich spreche mit dem ${w}.`, ru: 'Я говорю с {d}.' },
     akk: { art: 'den', de: w => `Ich kenne den ${w}.`, ru: 'Я знаю {g}.' }
   };
   const ruNom = { Junge: 'мальчик', Mensch: 'человек', Herr: 'господин', Nachbar: 'сосед', 'Löwe': 'лев', Polizist: 'полицейский', 'Bär': 'медведь', Kunde: 'клиент' };
@@ -212,7 +213,7 @@
     const stopDemo = () => {
       if (!demo) return;
       demo = false; clearTimeout(demoTimer);
-      demoBadge.classList.add('off'); $('span', demoBadge).textContent = 'твой ход: выбирай слово и падеж';
+      demoBadge.classList.add('off'); $('span', demoBadge).textContent = 'твой ход: выбирай слово и падеж';
     };
     const pick = (group, attr, cb) => $$('button', group).forEach(b => b.addEventListener('click', e => {
       if (e.isTrusted) stopDemo();
@@ -258,14 +259,14 @@
         if (!yes && i < nodes.length - 1) { nodes[i].classList.add('flow'); await sleep(T * 0.5); }
       };
 
-      if (cas === 'nom') { await visit(0, true); why = 'Nominativ — слабое в форме, ничего не добавляем.'; hitIdx = 0; }
+      if (cas === 'nom') { await visit(0, true); why = 'Nominativ: слабое в форме, ничего не добавляем.'; hitIdx = 0; }
       else {
         await visit(0, false);
-        if (info.type === 'e') { await visit(1, true, '+n'); end = 'n'; why = 'Слово на -e — просто +n.'; hitIdx = 1; }
+        if (info.type === 'e') { await visit(1, true, '+n'); end = 'n'; why = 'Слово на -e: просто +n.'; hitIdx = 1; }
         else {
           await visit(1, false);
-          if (info.type === 'list') { await visit(2, true, '+n'); end = 'n'; why = word === 'Herr' ? 'Herr в единственном берёт только -n. Во множественном — Herren.' : 'Nachbar из короткого списка: только -n.'; hitIdx = 2; }
-          else { await visit(2, false); await visit(3, true, '+en'); end = 'en'; why = 'Кончается на согласную — +en.'; hitIdx = 3; }
+          if (info.type === 'list') { await visit(2, true, '+n'); end = 'n'; why = word === 'Herr' ? 'Herr в единственном берёт только -n. Во множественном Herren.' : 'Nachbar из короткого списка: только -n.'; hitIdx = 2; }
+          else { await visit(2, false); await visit(3, true, '+en'); end = 'en'; why = 'Кончается на согласную: +en.'; hitIdx = 3; }
         }
       }
       const full = word + end;
@@ -273,7 +274,7 @@
       $('.mc-stem', res).textContent = word;
       $('.mc-end', res).textContent = end;
       const ru = ci.ru.replace('{x}', ruNom[word]).replace('{g}', info.tr).replace('{d}', ruDat[word]);
-      $('.mc-sent', res).innerHTML = `${ci.de(full)} <small>— ${ru}</small>`;
+      $('.mc-sent', res).innerHTML = `${ci.de(full)} <small>${ru}</small>`;
       $('.mc-why', res).textContent = why;
       res.classList.remove('hide'); res.classList.remove('pop'); void res.offsetWidth; res.classList.add('pop');
       flow.classList.remove('running');
@@ -330,18 +331,18 @@
 
   /* ---------- trainer ---------- */
   const trWords = [
-    ['der', 'Kunde', 'клиент', 'weak', 'На -e и живой. Классика слабого: den Kunden.'],
-    ['der', 'Lehrer', 'учитель', 'strong', 'Учитель держится во всех падежах: den Lehrer. -er на конце, никакого -en.'],
-    ['der', 'Name', 'имя', 'mixed', 'des Namens: и -n, и -s. Не определился.'],
-    ['der', 'Löwe', 'лев', 'weak', 'Животное на -e. Лев слабый. Не говори ему.'],
-    ['der', 'Politiker', 'политик', 'strong', 'Профессия, но на -er. Прикидывается: des Politikers.'],
+    ['der', 'Kunde', 'клиент', 'weak', 'На -e и живой. Классика слабого: den Kunden.'],
+    ['der', 'Lehrer', 'учитель', 'strong', 'Учитель держится во всех падежах: den Lehrer. -er на конце, никакого -en.'],
+    ['der', 'Name', 'имя', 'mixed', 'des Namens: и -n, и -s. Не определился.'],
+    ['der', 'Löwe', 'лев', 'weak', 'Животное на -e. Лев слабый. Не говори ему.'],
+    ['der', 'Politiker', 'политик', 'strong', 'Профессия, но на -er. Прикидывается: des Politikers.'],
     ['der', 'Planet', 'планета', 'weak', 'Иностранная неживая штука. den Planeten.'],
-    ['der', 'Gedanke', 'мысль', 'mixed', 'des Gedankens. Мысль тоже не определилась.'],
-    ['der', 'Nachbar', 'сосед', 'weak', 'Из списка. dem Nachbarn — только -n.'],
+    ['der', 'Gedanke', 'мысль', 'mixed', 'des Gedankens. Мысль тоже не определилась.'],
+    ['der', 'Nachbar', 'сосед', 'weak', 'Из списка. dem Nachbarn, только -n.'],
     ['der', 'Tisch', 'стол', 'strong', 'Обычный стол. Ему всё равно: des Tisches, den Tisch.'],
     ['der', 'Fotograf', 'фотограф', 'weak', 'Суффикс -graf. den Fotografen.'],
-    ['das', 'Herz', 'сердце', 'mixed', 'Средний род, а всё равно в этой компании. des Herzens, dem Herzen.'],
-    ['der', 'Autor', 'автор', 'strong', 'В единственном — сильный: des Autors. Во множественном берёт -en: die Autoren.']
+    ['das', 'Herz', 'сердце', 'mixed', 'Средний род, а всё равно в этой компании. des Herzens, dem Herzen.'],
+    ['der', 'Autor', 'автор', 'strong', 'В единственном сильный: des Autors. Во множественном берёт -en: die Autoren.']
   ];
   const typeRu = { weak: 'слабое', strong: 'сильное', mixed: 'смешанное' };
   const trBox = $('#trainerBox');
@@ -379,7 +380,7 @@
         $('#trBtns').hidden = false; renderTr(); return;
       }
       if (ti < trWords.length - 1) { ti++; renderTr(); return; }
-      const msg = score >= 11 ? 'Полки ровные. Слабые узнаются в лицо.' : score >= 8 ? 'Хорошо. Пара слов ещё прикидывается. Пройди ещё раз — они запомнятся.' : 'Ничего. Немцы тоже путаются. Некоторые профессионально. Пройди ещё раз.';
+      const msg = score >= 11 ? 'Полки ровные. Слабые узнаются в лицо.' : score >= 8 ? 'Хорошо. Пара слов ещё прикидывается. Пройди ещё раз, и они запомнятся.' : 'Ничего. Немцы тоже путаются. Некоторые профессионально. Пройди ещё раз.';
       wordEl.innerHTML = `<span class="tr-noun">${score} / ${trWords.length}</span><small class="tr-tr">${msg}</small>`;
       $('#trBtns').hidden = true; fb.innerHTML = '';
       next.textContent = 'Ещё раз';
@@ -390,12 +391,12 @@
 
   /* ---------- quiz ---------- */
   const quiz = [
-    { q: 'Ich warte auf den ___.', hint: '(der Kunde — клиент)', opts: ['Kunde', 'Kunden', 'Kundes'], a: 1, why: 'auf + Akkusativ. Слово на -e — просто +n.' },
-    { q: 'Das ist die Tasche des ___.', hint: '(der Student — студент)', opts: ['Students', 'Student', 'Studenten'], a: 2, why: 'Genitiv. Слабое не берёт -s. Слабое берёт -en.' },
-    { q: 'Wir danken dem ___.', hint: '(der Herr — господин)', opts: ['Herren', 'Herrn', 'Herr'], a: 1, why: 'danken + Dativ. Herr в единственном экономит: только -n. Herren — это множественное.' },
-    { q: 'Ich kann mich an seinen ___ nicht erinnern.', hint: '(der Name — имя)', opts: ['Namen', 'Namens', 'Name'], a: 0, why: 'an + Akkusativ. Смешанное в Akkusativ ведёт себя как слабое: -n. -ns только в Genitiv.' },
-    { q: 'Das ist das neue Buch des ___.', hint: '(der Autor — автор)', opts: ['Autoren', 'Autors', 'Autor'], a: 1, why: 'Слова на -or в единственном склоняются как сильные: des Autors. Autoren — это множественное.' },
-    { q: 'Er hat es schweren ___ gesagt.', hint: '(das Herz — сердце)', opts: ['Herzen', 'Herz', 'Herzens'], a: 2, why: 'schweren Herzens — Genitiv. Сердце смешанное: -ens.' }
+    { q: 'Ich warte auf den ___.', hint: '(der Kunde - клиент)', opts: ['Kunde', 'Kunden', 'Kundes'], a: 1, why: 'auf + Akkusativ. Слово на -e: просто +n.' },
+    { q: 'Das ist die Tasche des ___.', hint: '(der Student - студент)', opts: ['Students', 'Student', 'Studenten'], a: 2, why: 'Genitiv. Слабое не берёт -s. Слабое берёт -en.' },
+    { q: 'Wir danken dem ___.', hint: '(der Herr - господин)', opts: ['Herren', 'Herrn', 'Herr'], a: 1, why: 'danken + Dativ. Herr в единственном экономит: только -n. Herren: это множественное.' },
+    { q: 'Ich kann mich an seinen ___ nicht erinnern.', hint: '(der Name - имя)', opts: ['Namen', 'Namens', 'Name'], a: 0, why: 'an + Akkusativ. Смешанное в Akkusativ ведёт себя как слабое: -n. -ns только в Genitiv.' },
+    { q: 'Das ist das neue Buch des ___.', hint: '(der Autor - автор)', opts: ['Autoren', 'Autors', 'Autor'], a: 1, why: 'Слова на -or в единственном склоняются как сильные: des Autors. Autoren: это множественное.' },
+    { q: 'Er hat es schweren ___ gesagt.', hint: '(das Herz - сердце)', opts: ['Herzen', 'Herz', 'Herzens'], a: 2, why: 'schweren Herzens: Genitiv. Сердце смешанное: -ens.' }
   ];
   const qzBody = $('#qzBody');
   if (qzBody) {
@@ -421,16 +422,16 @@
       const gap = $('.gap', qzBody);
       gap.textContent = it.opts[it.a]; gap.classList.add(ok ? 'ok' : 'bad');
       const fb = $('.tr-fb', qzBody);
-      fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Верно.' : 'Не то.'}</b>${it.why}</div>
+      fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Верно.' : 'Не то.'}</b>${it.why}</div>
         <button class="btn-red tr-next">${qi === quiz.length - 1 ? 'Результат' : 'Дальше'}</button>`;
       $('#qzBar').style.width = ((qi + 1) / quiz.length * 100) + '%';
       $('.tr-next', fb).addEventListener('click', () => { qi < quiz.length - 1 ? (qi++, renderQ()) : final(); });
     };
     const final = () => {
       const msg = qs === quiz.length
-        ? 'Всё. Слабые больше не страшные. Страшное теперь склонение прилагательных. Но это другая тема.'
+        ? 'Всё. Слабые больше не страшные. Страшное теперь склонение прилагательных. Но это другая тема.'
         : qs >= 4
-          ? 'Почти. Один-два хитреца ещё прикидываются. Herr и Autor обычно. Они всегда.'
+          ? 'Почти. Один-два хитреца ещё прикидываются. Herr и Autor обычно. Они всегда.'
           : 'Ничего. Это была одна страница. Пройдите ещё раз: со второго захода хитрецов видно сразу.';
       qzBody.innerHTML = `<div class="qz-final tr-word enter">
         <div class="big">${qs} / ${quiz.length}</div>
@@ -475,8 +476,8 @@
 
   /* ---------- chain sentences ---------- */
   const chains = [
-    [['В', 'немецком', 'есть', { w: 'существительные.', t: 1 }], [{ w: 'У существительных', h: 1 }, 'есть', { w: 'падежи.', t: 1 }], [{ w: 'В падежах', h: 1 }, 'существительные', { w: 'меняются.', t: 1 }], [{ w: 'Меняются', h: 1 }, 'не', 'все.']],
-    [['Слабые', 'держатся', 'один', { w: 'падеж.', t: 1 }], [{ w: 'Этот падеж', h: 1 }, '—', { w: 'Nominativ.', t: 1 }], [{ w: 'В Nominativ', h: 1 }, 'они', { w: 'в форме.', t: 1 }], [{ w: 'В форме', h: 1 }, 'недолго.']],
+    [['В', 'немецком', 'есть', { w: 'существительные.', t: 1 }], [{ w: 'У существительных', h: 1 }, 'есть', { w: 'падежи.', t: 1 }], [{ w: 'В падежах', h: 1 }, 'существительные', { w: 'меняются.', t: 1 }], [{ w: 'Меняются', h: 1 }, 'не', 'все.']],
+    [['Слабые', 'держатся', 'один', { w: 'падеж.', t: 1 }], [{ w: 'Этот падеж:', h: 1 }, { w: 'Nominativ.', t: 1 }], [{ w: 'В Nominativ', h: 1 }, 'они', { w: 'в форме.', t: 1 }], [{ w: 'В форме', h: 1 }, 'недолго.']],
     [['Дальше', 'везде', { w: '-en.', t: 1, red: 1 }], [{ w: '-en', h: 1, red: 1 }, 'прилипает', 'к', { w: 'студенту.', t: 1 }], [{ w: 'Студент', h: 1 }, 'не', { w: 'сопротивляется.', t: 1 }], [{ w: 'Сопротивляется', h: 1 }, 'только', 'Herr.', 'Ему', 'хватает', '-n.']]
   ];
   const chainBox = $('#chainBox');
@@ -536,18 +537,18 @@
 
   /* ---------- conveyor ---------- */
   const cvWords = [
-    { a: 'der', s: 'Junge', e: 'n', t: 'weak', why: 'на -e + живой' },
+    { a: 'der', s: 'Junge', e: 'n', t: 'weak', why: 'на -e + живой' },
     { a: 'der', s: 'Tisch', e: 'es', t: 'strong', why: 'примет нет, обычный' },
-    { a: 'der', s: 'Name', e: 'ns', t: 'mixed', why: 'список «-ns»' },
+    { a: 'der', s: 'Name', e: 'ns', t: 'mixed', why: 'список “-ns”' },
     { a: 'der', s: 'Polizist', e: 'en', t: 'weak', why: 'суффикс -ist' },
-    { a: 'der', s: 'Lehrer', e: 's', t: 'strong', why: 'на -er, ловушка' },
+    { a: 'der', s: 'Lehrer', e: 's', t: 'strong', why: 'на -er, ловушка' },
     { a: 'der', s: 'Bär', e: 'en', t: 'weak', why: 'животное' },
     { a: 'das', s: 'Herz', e: 'ens', t: 'mixed', why: 'особый случай' },
     { a: 'der', s: 'Planet', e: 'en', t: 'weak', why: 'иностранное -et' },
-    { a: 'der', s: 'Autor', e: 's', t: 'strong', why: '-or: в ед. ч. сильный' },
+    { a: 'der', s: 'Autor', e: 's', t: 'strong', why: '-or: в ед. ч. сильный' },
     { a: 'der', s: 'Herr', e: 'n', t: 'weak', why: 'список: только -n' },
-    { a: 'der', s: 'Gedanke', e: 'ns', t: 'mixed', why: 'список «-ns»' },
-    { a: 'der', s: 'Kunde', e: 'n', t: 'weak', why: 'на -e + живой' },
+    { a: 'der', s: 'Gedanke', e: 'ns', t: 'mixed', why: 'список “-ns”' },
+    { a: 'der', s: 'Kunde', e: 'n', t: 'weak', why: 'на -e + живой' },
     { a: 'der', s: 'Tag', e: 'es', t: 'strong', why: 'примет нет, обычный' }
   ];
   const cvBox = $('#conveyorBox');
